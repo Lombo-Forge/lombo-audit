@@ -1,5 +1,6 @@
 """Settings, clients, the whole audit against fake services, and the commands."""
 
+import json
 import re
 from pathlib import Path
 
@@ -272,6 +273,53 @@ def test_an_unwritable_state_file_is_a_warning(services, env, tmp_path, capsys):
     (tmp_path / "f").write_text("")
     assert main(["run"], {**env, "LOMBO_AUDIT_STATE_FILE": str(tmp_path / "f" / "last-run")}) == 0
     assert "A restart will send the report again" in capsys.readouterr().err
+
+
+def test_run_writes_the_report_as_json_in_dry_run_too(services, env, tmp_path):
+    out = tmp_path / "report.json"
+    assert main(["run"], {**env, "LOMBO_AUDIT_REPORT_FILE": str(out)}) == 0
+    rep = json.loads(out.read_text())
+    assert rep["missing"]["total"] == 1
+    assert rep["missing"]["rows"][0]["title"] == "Example Show"
+    assert set(rep) >= {
+        "checked_at",
+        "checked_ts",
+        "missing",
+        "duplicates",
+        "no_language",
+        "low_bitrate",
+        "probe_failed",
+        "transcodes",
+        "notes",
+        "errors",
+    }
+    assert isinstance(rep["checked_ts"], int)
+    assert services["hook"].posts() == []
+    assert not (tmp_path / "report.json.tmp").exists()
+
+
+def test_plan_never_writes_the_report_file(services, env, tmp_path):
+    assert main(["plan"], {**env, "LOMBO_AUDIT_REPORT_FILE": str(tmp_path / "r.json")}) == 0
+    assert not (tmp_path / "r.json").exists()
+
+
+def test_an_unwritable_report_file_is_a_warning(services, env, tmp_path, capsys):
+    assert main(["run"], {**env, "LOMBO_AUDIT_REPORT_FILE": str(tmp_path / "no" / "r.json")}) == 0
+    assert "could not write" in capsys.readouterr().err
+    assert Path(env["LOMBO_AUDIT_STATE_FILE"]).exists()
+
+
+def test_run_now_file_asks_once(tmp_path, capsys):
+    f = tmp_path / "run-now"
+    assert not cli.asked_to_run("")
+    assert not cli.asked_to_run(str(f))
+    f.write_text("")
+    assert cli.asked_to_run(str(f))
+    assert not f.exists()
+    assert not cli.asked_to_run(str(f))
+    (tmp_path / "dir").mkdir()
+    assert not cli.asked_to_run(str(tmp_path / "dir"))
+    assert "Ignoring it" in capsys.readouterr().err
 
 
 def test_loop_sends_once_per_interval_across_restarts(env, tmp_path):

@@ -72,7 +72,10 @@ A check whose service is not set up, or did not answer, has `None` instead of a 
 - `run`: the report text, then sends it to the webhook when `DRY_RUN=false` and a webhook is set. Exit 1 only when the
   webhook fails.
 - `run --loop`: a round when the last finished round is older than `INTERVAL_SECONDS` (one week by default), checked
-  every hour, so a restart does not send the report again. The time is kept in `STATE_FILE`.
+  every hour, so a restart does not send the report again. The time is kept in `STATE_FILE`. With `RUN_NOW_FILE`
+  set it checks every minute instead, and a file at that path starts a round at once (the file is removed first).
+- `run` with `REPORT_FILE` set also writes the report dict above as JSON (temporary name, then rename), with
+  `checked_ts` (Unix seconds) added; in dry run too. A file it cannot write is a warning, never a failed round.
 - A bad setting: one `[FAIL] settings: ...` line on stderr naming the variable, exit 2.
 
 ## Settings
@@ -92,6 +95,8 @@ them and a test keeps `.env.example` in step.
 | `DRY_RUN` | `true` | `run` sends nothing while true |
 | `INTERVAL_SECONDS` | `604800` | at least 3600 |
 | `STATE_FILE` | `/data/last-run` | |
+| `REPORT_FILE` | empty (off) | JSON copy of each `run`'s report |
+| `RUN_NOW_FILE` | empty (off) | `run --loop` runs a round within a minute when this file appears |
 
 Thresholds (bitrate floors, the 20-minute shortest runtime, the 500-show cap) are constants at the top of `core.py`
 and `audit.py`, deliberately conservative: a short accurate list beats a long one nobody reads.

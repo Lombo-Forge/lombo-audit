@@ -51,7 +51,7 @@ Errors:
 - [Install in a minute](#install-in-a-minute)
 - [Commands](#commands)
 - [Settings](#settings)
-- [What stays the same in 0.x](#what-stays-the-same-in-0x)
+- [What stays the same in 1.x](#what-stays-the-same-in-1x)
 - [What is not verified](#what-is-not-verified)
 - [FAQ](#faq)
 - [Contributing and licence](#contributing-and-licence)
@@ -96,11 +96,14 @@ Everything is an environment variable, listed with defaults in [.env.example](.e
 | `LOMBO_AUDIT_DRY_RUN` | `true` | While true, `run` only prints. |
 | `LOMBO_AUDIT_INTERVAL_SECONDS` | `604800` | Time between reports with `--loop` (at least an hour). |
 | `LOMBO_AUDIT_STATE_FILE` | `/data/last-run` | When the last report went out. |
+| `LOMBO_AUDIT_REPORT_FILE` | empty | `run` also writes the report here as JSON, for a dashboard (in dry run too). The shape is [the report](docs/architecture.md#the-report) plus `checked_ts`. |
+| `LOMBO_AUDIT_RUN_NOW_FILE` | empty | With `run --loop`, a file made at this path starts a report within a minute and is then removed: a dashboard's "check now". |
 
-## What stays the same in 0.x
+## What stays the same in 1.x
 
-Nothing is promised yet: settings and output may change before 1.0, and the release notes will say so. It stays
-read-only: it never writes to Jellyfin, Sonarr or Radarr.
+The command names and their options, the `LOMBO_AUDIT_*` setting names and what they mean, and the report's JSON shape in [docs/architecture.md](docs/architecture.md#the-report) will not change in 1.x. New commands, settings and fields can be added, and a new setting has a default that
+keeps the old behaviour. Something that has to go is named in the release notes of the release before it is removed.
+It stays read-only: it never writes to Jellyfin, Sonarr or Radarr.
 
 ## What is not verified
 

@@ -2,11 +2,13 @@
 
 lombo-audit doctor        check the settings and that every service answers; exit 1 on any failure
 lombo-audit plan          print the report; sends and writes nothing, ever
-lombo-audit run [--loop]  print the report and send it to the webhook (only when DRY_RUN=false);
-                          --loop sends one a week (INTERVAL_SECONDS), remembered across restarts
+lombo-audit run [--loop]  print the report and send it to the webhook (only when DRY_RUN=false), and write it as
+                          JSON to REPORT_FILE; --loop sends one a week (INTERVAL_SECONDS), remembered across
+                          restarts, and one more within a minute whenever RUN_NOW_FILE appears
 """
 
 import argparse
+import json
 import os
 import sys
 import time
@@ -19,6 +21,7 @@ from .config import Config, ConfigError, Service, from_env
 from .http import ApiError
 
 CHECK_EVERY = 3600  # --loop wakes this often to see whether a report is due
+CHECK_RUN_NOW = 60  # ...or this often when RUN_NOW_FILE is set
 
 
 def _arr(s: Service) -> Arr:
@@ -69,7 +72,7 @@ def doctor(cfg: Config) -> int:
     return 0 if ok else 1
 
 
-def report_text(cfg: Config, now: datetime) -> str:
+def report(cfg: Config, now: datetime) -> dict[str, object]:
     since = (now.date() - timedelta(days=cfg.transcode_days - 1)).isoformat()
     rep = audit.collect(
         Jellyfin(cfg.jellyfin.url, cfg.jellyfin.key),
@@ -80,18 +83,46 @@ def report_text(cfg: Config, now: datetime) -> str:
         cfg.transcode_days,
     )
     rep["checked_at"] = now.strftime("%Y-%m-%d %H:%M UTC")
-    return core.render(rep, cfg.language)
+    return rep
 
 
 def plan(cfg: Config) -> int:
-    print(report_text(cfg, datetime.now(UTC)))
+    print(core.render(report(cfg, datetime.now(UTC)), cfg.language))
     return 0
+
+
+def write_report(path: str, rep: dict[str, object], now: datetime) -> None:
+    """The report as JSON for a dashboard, plus `checked_ts` (Unix seconds); written atomically."""
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump({**rep, "checked_ts": int(now.timestamp())}, f)
+    os.replace(tmp, path)
+
+
+def asked_to_run(path: str) -> bool:
+    """True once per RUN_NOW_FILE that appears: the file is removed so it asks only once."""
+    if not path:
+        return False
+    try:
+        os.remove(path)
+    except FileNotFoundError:
+        return False
+    except OSError as e:
+        print(f"[WARN] could not remove {path}: {e}. Ignoring it.", file=sys.stderr)
+        return False
+    return True
 
 
 def run_once(cfg: Config) -> None:
     now = datetime.now(UTC)
-    text = report_text(cfg, now)
+    rep = report(cfg, now)
+    text = core.render(rep, cfg.language)
     print(text, flush=True)
+    if cfg.report_file:
+        try:
+            write_report(cfg.report_file, rep, now)
+        except OSError as e:
+            print(f"[WARN] could not write {cfg.report_file}: {e}", file=sys.stderr)
     if cfg.webhook_url and not cfg.dry_run:
         notify.send(cfg.webhook_url, text)
     try:
@@ -133,9 +164,9 @@ def main(argv: list[str] | None = None, env: dict[str, str] | None = None) -> in
             return 1
         return 0
     while True:  # pragma: no cover - the loop body is run_once and due, tested on their own
-        if due(cfg, time.time()):
+        if asked_to_run(cfg.run_now_file) or due(cfg, time.time()):
             try:
                 run_once(cfg)
             except notify.NotifyError as e:
                 print(f"[FAIL] {e}", file=sys.stderr)  # a loop survives one bad round and tries again next hour
-        time.sleep(CHECK_EVERY)
+        time.sleep(CHECK_RUN_NOW if cfg.run_now_file else CHECK_EVERY)
