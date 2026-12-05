@@ -27,6 +27,8 @@ SETTINGS = (
     "DRY_RUN",
     "INTERVAL_SECONDS",
     "STATE_FILE",
+    "REPORT_FILE",
+    "RUN_NOW_FILE",
 )
 
 
@@ -52,6 +54,8 @@ class Config:
     dry_run: bool
     interval_seconds: int
     state_file: str
+    report_file: str  # empty: no JSON copy of the report
+    run_now_file: str  # empty: --loop only runs on its interval
 
 
 def _truthy(value: str, name: str) -> bool:
@@ -150,4 +154,6 @@ def from_env(env: dict[str, str]) -> Config:
         dry_run=_truthy(get("DRY_RUN", "true"), "DRY_RUN"),
         interval_seconds=_number(get, "INTERVAL_SECONDS", "604800", 3600),
         state_file=get("STATE_FILE", "/data/last-run"),
+        report_file=get("REPORT_FILE", ""),
+        run_now_file=get("RUN_NOW_FILE", ""),
     )
