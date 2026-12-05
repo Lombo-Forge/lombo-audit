@@ -71,6 +71,9 @@ Errors:
 It starts in dry-run mode and sends nothing. Run `lombo-audit plan` to see the report, then set
 `LOMBO_AUDIT_DRY_RUN=false` to get it on your webhook once a week. More in [docs/setup.md](docs/setup.md).
 
+**Building it into your own dashboard** (a card with the last report, a "Check now" button): follow
+[docs/integrate.md](docs/integrate.md). It is written so a coding agent can follow it and fit it to your project.
+
 ## Commands
 
 | Command | What it does |

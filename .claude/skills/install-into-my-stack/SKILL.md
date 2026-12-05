@@ -23,4 +23,8 @@ Ask, one question at a time, and use their answers (never assume a layout):
 9. **Show the report:** `lombo-audit plan`. Walk through it with the user; nothing is sent.
 10. **Send it weekly only when they say so:** set `LOMBO_AUDIT_DRY_RUN=false` and restart.
 
+11. **More than the basic install?** If they want the report in their own dashboard or a "Check now" button, follow
+    `docs/integrate.md` step by step and fit it to their project (their web framework, their compose file); end with
+    its "Check that it works" list.
+
 If `doctor` fails, read the `troubleshoot` skill.
