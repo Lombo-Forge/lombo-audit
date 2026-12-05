@@ -54,6 +54,7 @@ Errors:
 - [What stays the same in 1.x](#what-stays-the-same-in-1x)
 - [What is not verified](#what-is-not-verified)
 - [FAQ](#faq)
+- [Go further](#go-further)
 - [Contributing and licence](#contributing-and-licence)
 
 ## Install in a minute
@@ -70,6 +71,9 @@ Errors:
 
 It starts in dry-run mode and sends nothing. Run `lombo-audit plan` to see the report, then set
 `LOMBO_AUDIT_DRY_RUN=false` to get it on your webhook once a week. More in [docs/setup.md](docs/setup.md).
+
+**Building it into your own dashboard** (a card with the last report, a "Check now" button): follow
+[docs/integrate.md](docs/integrate.md). It is written so a coding agent can follow it and fit it to your project.
 
 ## Commands
 
@@ -125,6 +129,17 @@ It stays read-only: it never writes to Jellyfin, Sonarr or Radarr.
 short pause, at most 500 shows.
 
 **Can I get ntfy, Gotify or email?** Point the webhook at a bridge such as Apprise.
+
+## Go further
+
+The quick start above is the whole app; nothing here is needed to use it. When you want more:
+
+- **Tune it:** every setting is in [Settings](#settings) and [.env.example](.env.example).
+- **Build it into your own dashboard:** [docs/integrate.md](docs/integrate.md): a card with the last report and a "Check now" button.
+- **Change what it does:** open this repository in a coding agent and ask for the change; its `adapt` skill
+  (`.claude/skills/adapt/`) keeps the safety checks in place. How the code is laid out: [docs/architecture.md](docs/architecture.md).
+- **Wire it into a whole server**, next to the other Lombo-Forge apps, the way the author's is:
+  [the map](https://github.com/Lombo-Forge/lombo/blob/main/docs/integrate.md).
 
 ## Contributing and licence
 
