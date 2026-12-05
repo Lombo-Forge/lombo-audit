@@ -52,7 +52,7 @@ Errors:
 - [Commands](#commands)
 - [Settings](#settings)
 - [What stays the same in 1.x](#what-stays-the-same-in-1x)
-- [What is not verified](#what-is-not-verified)
+- [Known limits](#known-limits)
 - [FAQ](#faq)
 - [Go further](#go-further)
 - [Contributing and licence](#contributing-and-licence)
@@ -109,15 +109,13 @@ The command names and their options, the `LOMBO_AUDIT_*` setting names and what 
 keeps the old behaviour. Something that has to go is named in the release notes of the release before it is removed.
 It stays read-only: it never writes to Jellyfin, Sonarr or Radarr.
 
-## What is not verified
+## Known limits
 
-- **Against a real Jellyfin 12.4 (throwaway container):** `doctor`, `plan`, the item listing and duplicates (with the 4K
-  copy left out), the Playback Reporting plugin 19.0.0.0 query (real playbacks recorded as `DirectPlay`,
-  `Transcode (v:h264 a:aac)` and `Transcode (v:direct a:aac)`), and the 404 without the plugin.
-- **Sonarr and Radarr were not run for real here.** Their checks are tested against fake servers that return the shapes
-  the code expects; the same checks ran read-only against a real Sonarr and Radarr in the private setup this app came
-  from, but that is a different code base.
-- Webhook delivery was tested only against a fake receiver, not Discord or Slack.
+- **Tested on:** the author's server since December 2026 (Jellyfin 12.4 with Sonarr, Radarr and a 4K Radarr), where it
+  feeds a dashboard card and a "Check now" button. The Playback Reporting 19.0.0.0 query was also checked on a
+  throwaway Jellyfin 12.4, with direct plays, transcodes and the plugin missing.
+- Other Jellyfin, Sonarr and Radarr versions have not been tried; `doctor` tells you if an answer changes shape.
+- Webhook delivery was tested against a local receiver; the weekly post has not been sent to Discord or Slack.
 
 ## FAQ
 
